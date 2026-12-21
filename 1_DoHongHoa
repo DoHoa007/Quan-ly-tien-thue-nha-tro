@@ -1,0 +1,98 @@
+// ==========================================================
+// PHAN CUA DO HONG HOA - Kien truc he thong & Quan ly phong
+// Code: PhongTro -> PhongThuong -> PhongGacLung -> PhongKhepKin,
+//       PhongFactory, khung class QuanLyNhaTro, menu 1. Them phong.
+// Cac muc ghep vao file chung THEO THU TU DANH SO [A] [B] [C].
+// ==========================================================
+
+// [A] Dat o DAU file chung (cac #include va using namespace)
+// ============================================================
+// CHU DE 20: QUAN LY TIEN THUE NHA TRO (ban rut gon, de trinh bay)
+// Bien dich: g++ -std=c++11 QuanLyTienThueNhaTro_DonGian.cpp -o nhatro
+// ============================================================
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <vector>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <algorithm>
+#include <cstdlib>
+
+using namespace std;
+
+// [B] Dat SAU phan ham nhap cua Quynh, TRUOC NguoiThue cua Linh
+// ============================================================
+// PHAN 2: CAY KE THUA PHONG TRO + FACTORY
+// PhongTro (truu tuong) -> PhongThuong -> PhongGacLung -> PhongKhepKin
+// ============================================================
+
+class PhongTro {
+protected:
+    string maPhong;
+    long long giaThue;
+public:
+    PhongTro(const string& ma, long long gia) : maPhong(ma), giaThue(gia) {}
+    virtual ~PhongTro() {}                       // huy ao: xoa dung lop con
+    string getMaPhong() const { return maPhong; }
+    long long getGiaThue() const { return giaThue; }
+    virtual string getLoaiPhong() const = 0;     // ao thuan tuy
+};
+
+class PhongThuong : public PhongTro {
+public:
+    PhongThuong(const string& ma, long long gia) : PhongTro(ma, gia) {}
+    virtual string getLoaiPhong() const { return "Phong thuong"; }
+};
+
+class PhongGacLung : public PhongThuong {
+public:
+    PhongGacLung(const string& ma, long long gia) : PhongThuong(ma, gia) {}
+    virtual string getLoaiPhong() const { return "Phong gac lung"; }
+};
+
+class PhongKhepKin : public PhongGacLung {
+public:
+    PhongKhepKin(const string& ma, long long gia) : PhongGacLung(ma, gia) {}
+    virtual string getLoaiPhong() const { return "Phong khep kin"; }
+};
+
+// Factory: tao dung loai phong theo lua chon, ben ngoai khong can biet lop con.
+class PhongFactory {
+public:
+    static unique_ptr<PhongTro> taoPhong(int loai, const string& ma,
+                                         long long gia) {
+        if (loai == 1) return unique_ptr<PhongTro>(new PhongThuong(ma, gia));
+        if (loai == 2) return unique_ptr<PhongTro>(new PhongGacLung(ma, gia));
+        return unique_ptr<PhongTro>(new PhongKhepKin(ma, gia));
+    }
+};
+
+// [C] Khung class QuanLyNhaTro: dat SAU HoaDonThang cua Lan.
+//     Ham ho tro timHopDong() cua Linh dat ngay duoi phan du lieu,
+//     roi den "public:" va cac ham chuc nang.
+class QuanLyNhaTro {
+private:
+    map<string, unique_ptr<PhongTro> > dsPhong;
+    map<string, NguoiThue> dsNguoiThue;
+    vector<HopDongThue> dsHopDong;
+    vector<unique_ptr<HoaDonThang> > dsHoaDon;
+    map<string, pair<int, int> > chiSoCu;    // phong -> (dien, nuoc) ky truoc
+    map<string, pair<int, int> > chiSoMoi;   // phong -> (dien, nuoc) ky nay
+
+// ... (timHopDong cua Linh) ...
+
+public:
+    // 1. Them phong
+    void themPhong() {
+        cout << "\n--- THEM PHONG ---\n";
+        string ma = nhapChuoiKhongRong("Ma phong: ");
+        if (dsPhong.count(ma)) { cout << "Loi: ma phong da ton tai!\n"; return; }
+        cout << "1. Phong thuong  2. Phong gac lung  3. Phong khep kin\n";
+        int loai = nhapSoNguyen("Chon loai (1-3): ", 1, 3);
+        long long gia = nhapSoNguyen("Gia thue/thang (nghin dong): ", 1, 100000) * 1000LL;
+        dsPhong[ma] = PhongFactory::taoPhong(loai, ma, gia);
+        chiSoCu[ma] = make_pair(0, 0);
+        cout << "Them phong thanh cong!\n";
+    }

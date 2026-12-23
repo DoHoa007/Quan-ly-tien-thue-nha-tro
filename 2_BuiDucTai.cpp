@@ -1,24 +1,22 @@
-// ==========================================================
-// PHAN CUA BUI DUC TAI - Da hinh khoan thu & chi so dien, nuoc
-// Code: KhoanThu (truu tuong) -> TienPhong, TienDien, TienNuoc -> TienNuocTheoDauNguoi / TienNuocTheoKhoi, TienDichVu; menu 4. Nhap chi so dien nuoc.
-// Cac muc ghep vao file chung THEO THU TU DANH SO [A] [B] [C] (xem tach_code/ghep.py).
-// ==========================================================
+// ==========================================
+// Sinh vien: Bui Duc Tai
+// Ma sinh vien: 237140210051
+// Nhiem vu: Quan ly cac khoan thu
+// va nhap chi so dien, nuoc
+// ==========================================
 
-// [A] Dat SAU phan NguoiThue/HopDongThue cua Linh, TRUOC HoaDonThang cua Lan (cay KhoanThu)
 // >>> BAT DAU doan [A] (tai)
-// ============================================================
-// PHAN 4: CAY KE THUA KHOAN THU - DA HINH
-// KhoanThu (truu tuong) -> TienPhong, TienDien, TienDichVu,
-//                          TienNuoc -> TienNuocTheoDauNguoi / TienNuocTheoKhoi
-// ============================================================
 
-struct DuLieuHoaDon {                 // du lieu dau vao de tinh tien
-    long long giaPhong;
-    int soNguoi;
-    int dienCu, dienMoi;
-    int nuocCu, nuocMoi;
+// Luu thong tin can thiet de tinh hoa don
+struct DuLieuHoaDon {
+    long long giaPhong;    // Gia thue phong
+    int soNguoi;           // So nguoi trong phong
+    int dienCu, dienMoi;   // Chi so dien cu va moi
+    int nuocCu, nuocMoi;   // Chi so nuoc cu va moi
 };
 
+// KhoanThu la lop cha cua cac loai tien.
+// Moi loai tien co cach tinh rieng thong qua ham tinhTien().
 class KhoanThu {
 public:
     virtual ~KhoanThu() {}
